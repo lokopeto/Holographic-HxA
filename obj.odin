@@ -565,16 +565,15 @@ converter_obj :: proc(data: []byte, dir: string, cfg: Config, allocator := conte
 				verb("Diffuse:", mat.diffuse_texname)
 				diff_img, diff_err := img_load(dir, mat.diffuse_texname)
 				if diff_err != .None { continue }
-				
+				verb(uintptr(diff_img), diff_err)
 
 				verb("-Make Image Node")
 				tex := new(hxa.Node)
-				
 				img_layers := make(hxa.Layer_Stack, 1)
 				img_layers[0] = {
 					components = 4,
 					name = hxa.CONVENTION_SOFT_ALBEDO,
-					data = bytes.buffer_to_bytes(&diff_img.pixels)
+					data = diff_img.pixels[:]
 				}
 		
 				tex.content = hxa.Node_Image{
@@ -658,11 +657,11 @@ converter_obj :: proc(data: []byte, dir: string, cfg: Config, allocator := conte
 		delete(m.name)
 		if len(m.ambient_texname) > 0 do delete(m.ambient_texname)
 		if len(m.diffuse_texname) > 0 do delete(m.diffuse_texname)
-        if len(m.specular_texname) > 0 do delete(m.specular_texname)
-        if len(m.specular_highlight_texname) > 0 do delete(m.specular_highlight_texname)
-        if len(m.bump_texname) > 0 do delete(m.bump_texname)
-        if len(m.displacement_texname) > 0 do delete(m.displacement_texname)
-        if len(m.alpha_texname) > 0 do delete(m.alpha_texname)
+  if len(m.specular_texname) > 0 do delete(m.specular_texname)
+  if len(m.specular_highlight_texname) > 0 do delete(m.specular_highlight_texname)
+  if len(m.bump_texname) > 0 do delete(m.bump_texname)
+  if len(m.displacement_texname) > 0 do delete(m.displacement_texname)
+  if len(m.alpha_texname) > 0 do delete(m.alpha_texname)
 	}
 	delete(materials)
 	return

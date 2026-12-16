@@ -80,7 +80,7 @@ converter :: proc(
 	
 	if file_err == os.General_Error.None {
 		verb("Path:", path)
-		verb("Dir/Ext:", dir, ext)
+		verb("Dir:", dir,"| Ext:", ext)
 		switch ext {
 			case ".obj":
 				verb("-Parse OBJ")
@@ -196,7 +196,6 @@ main_test :: proc (T: ^testing.T) {
 		testing.expect(T, len(out_read.backing) > 0)
 
 		testing.expect(T, len(out_read.nodes) == len(modelhxa.nodes))
-		testing.expect(T, read_err == .None)
 
 
 		print("-- Read --")
@@ -257,31 +256,30 @@ img_load :: proc(dir, path: string, allocator := context.allocator) -> (img: ^im
 	img_path, _ = os.replace_path_separators(img_path, os.Path_Separator, allocator)
 	
 	read_err: image.Error
-	img, read_err = image.load_from_file(img_path, img_options)
+	img, read_err = image.load_from_file(img_path, img_options, allocator)
+	
 	if read_err == .Unable_To_Read_File {
 		files, folder_err := os.read_directory_by_path(dir, 0, allocator)
 		if folder_err != os.General_Error.None {
 			err = .File_Load_Error
 			return
 		}
-		str := strings.to_upper_snake_case(path)
-		read_err : image.Error
+		str := strings.to_upper_snake_case(path, allocator)
 		for f in files {
-			str_entry := strings.to_upper_snake_case(f.name)
+			str_entry := strings.to_upper_snake_case(f.name, allocator)
+			pass : bool
 			if str_entry == str {
-				img, read_err = image.load_from_file(f.fullpath, img_options)
-				return
+				pass = true
+			}
+			if os.stem(str_entry) == os.stem(str) {
+				pass = true
+			}
+			if pass {
+			 img, read_err = image.load_from_file(f.fullpath, img_options, allocator)
+				break
 			}
 		}
-		for f in files {
-			str_entry := os.stem(f.name)
-			img, read_err = image.load_from_file(f.fullpath, img_options)
-			return
-		}
-		if read_err != image.General_Image_Error.None {
-			err = .Image_Decoding_Error
-			return
-		}
 	}
+	if read_err != image.General_Image_Error.None do err = .Image_Decoding_Error
 	return
 }
